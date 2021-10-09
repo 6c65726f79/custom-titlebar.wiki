@@ -32,12 +32,7 @@ app.whenReady().then(() => {
 ipcMain.on('request-application-menu', (event) => sendApplicationMenu(event.sender));
 
 ipcMain.on('menu-event', (event, commandId) => {
-  const menuItem = getMenuItemByCommandId(commandId);
-  if (menuItem) {
-    menuItem.role
-      ? menuItem.click(undefined, BrowserWindow.getFocusedWindow(), webContents.getFocusedWebContents())
-      : menuItem.click();
-  }
+  getMenuItemByCommandId(commandId)?.click(undefined, BrowserWindow.getFocusedWindow(), webContents.getFocusedWebContents());
 });
 
 ipcMain.on('window-event', (event, arg) => {
