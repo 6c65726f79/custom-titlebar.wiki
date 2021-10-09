@@ -7,10 +7,10 @@ Thanks to [jjeff](https://github.com/jjeff) for proposing this solution.
 ### main.js
 
 ```javascript
-const {app, BrowserWindow, Menu, webContents, ipcMain} = require('electron')
+const { app, BrowserWindow, Menu, webContents, ipcMain } = require('electron');
 const path = require('path');
 
-function createWindow () {
+function createWindow() {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
@@ -18,23 +18,25 @@ function createWindow () {
     titleBarStyle: 'hidden',
     webPreferences: {
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
-  })
-  
+      preload: path.join(__dirname, 'preload.js'),
+    },
+  });
+
   win.loadFile('index.html');
 }
 
 app.whenReady().then(() => {
   createWindow();
-})
+});
 
 ipcMain.on('request-application-menu', (event) => sendApplicationMenu(event.sender));
 
 ipcMain.on('menu-event', (event, commandId) => {
   const menuItem = getMenuItemByCommandId(commandId);
-  if(menuItem){
-    menuItem.role ? menuItem.click(undefined, BrowserWindow.getFocusedWindow(), webContents.getFocusedWebContents()) : menuItem.click();
+  if (menuItem) {
+    menuItem.role
+      ? menuItem.click(undefined, BrowserWindow.getFocusedWindow(), webContents.getFocusedWebContents())
+      : menuItem.click();
   }
 });
 
@@ -55,7 +57,7 @@ ipcMain.on('window-event', (event, arg) => {
 
 ipcMain.on('window-state', (event) => {
   event.returnValue = BrowserWindow.getFocusedWindow().isMaximized();
-})
+});
 
 const sendApplicationMenu = (webContents) => {
   const appMenu = Menu.getApplicationMenu();
@@ -65,13 +67,13 @@ const sendApplicationMenu = (webContents) => {
 
   // Send menu structure to renderer
   webContents.send('application-menu', menu);
-}
+};
 
 const getCircularReplacer = () => {
   const seen = new WeakSet();
   return (key, value) => {
-    if(key==="commandsMap") return;
-    if (typeof value === "object" && value !== null) {
+    if (key === 'commandsMap') return;
+    if (typeof value === 'object' && value !== null) {
       if (seen.has(value)) {
         return;
       }
@@ -84,17 +86,16 @@ const getCircularReplacer = () => {
 const getMenuItemByCommandId = (commandId, menu = Menu.getApplicationMenu()) => {
   for (let i = 0; i < menu.items.length; i++) {
     const item = menu.items[i];
-    if(item.commandId === commandId){
+    if (item.commandId === commandId) {
       return item;
-    }
-    else if(item.submenu){
+    } else if (item.submenu) {
       const result = getMenuItemByCommandId(commandId, item.submenu);
-      if(result){
+      if (result) {
         return result;
       }
     }
   }
-}
+};
 ```
 
 ### preload.js
@@ -131,46 +132,46 @@ const { app, BrowserWindow } = require('electron');
 const path = require('path');
 require('@electron/remote/main').initialize();
 
-function createWindow () {
+function createWindow() {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
-    titleBarStyle: "hidden",
+    titleBarStyle: 'hidden',
     webPreferences: {
       nativeWindowOpen: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
-  })
+      preload: path.join(__dirname, 'preload.js'),
+    },
+  });
 
-  require("@electron/remote/main").enable(win.webContents);
+  require('@electron/remote/main').enable(win.webContents);
   setWindowOpenHandler(win);
-  
+
   win.loadFile('index.html');
 }
 
 app.whenReady().then(() => {
   createWindow();
-})
+});
 
 const setWindowOpenHandler = (window) => {
   window.webContents.setWindowOpenHandler(({ url }) => {
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
-        titleBarStyle: "hidden",
+        titleBarStyle: 'hidden',
         webPreferences: {
           nativeWindowOpen: true,
-          preload: path.join(__dirname, 'preload.js')
-        }
-      }
-    }
-  })
+          preload: path.join(__dirname, 'preload.js'),
+        },
+      },
+    };
+  });
 
   window.webContents.on('did-create-window', (childWindow) => {
-    require("@electron/remote/main").enable(childWindow.webContents);
+    require('@electron/remote/main').enable(childWindow.webContents);
     setWindowOpenHandler(childWindow);
-  })
-}
+  });
+};
 ```
 
 ### preload.js
@@ -186,11 +187,11 @@ currentWindow.webContents.once('dom-ready', () => {
   titlebar = new Titlebar({
     menu: Menu.getApplicationMenu(),
     onMinimize: () => currentWindow.minimize(),
-    onMaximize: () => currentWindow.isMaximized() ? currentWindow.unmaximize() : currentWindow.maximize(),
+    onMaximize: () => (currentWindow.isMaximized() ? currentWindow.unmaximize() : currentWindow.maximize()),
     onClose: () => currentWindow.close(),
     isMaximized: () => currentWindow.isMaximized(),
     getFocusedWindow: () => BrowserWindow.getFocusedWindow(),
-    getFocusedWebContents: () => webContents.getFocusedWebContents()
+    getFocusedWebContents: () => webContents.getFocusedWebContents(),
   });
 });
 ```
