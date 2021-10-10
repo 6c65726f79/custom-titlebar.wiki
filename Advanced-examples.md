@@ -57,6 +57,8 @@ ipcMain.on('window-state', (event) => {
 const sendApplicationMenu = (webContents) => {
   const appMenu = Menu.getApplicationMenu();
 
+  setDefaultRoleAccelerators(appMenu);
+
   // Strip functions, maps and circular references (for IPC)
   const menu = JSON.parse(JSON.stringify(appMenu, getCircularReplacer()));
 
@@ -88,6 +90,18 @@ const getMenuItemByCommandId = (commandId, menu = Menu.getApplicationMenu()) => 
       if (result) {
         return result;
       }
+    }
+  }
+};
+
+const setDefaultRoleAccelerators = (menu) => {
+  for (let i = 0; i < menu.items.length; i++) {
+    const item = menu.items[i];
+    if (item.role && item.getDefaultRoleAccelerator) {
+      item.defaultRoleAccelerator = item.getDefaultRoleAccelerator();
+    }
+    if (item.submenu) {
+      item.submenu = setDefaultRoleAccelerators(item.submenu);
     }
   }
 };
