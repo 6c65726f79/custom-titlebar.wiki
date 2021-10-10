@@ -7,7 +7,7 @@ Thanks to [jjeff](https://github.com/jjeff) for proposing this solution.
 ### main.js
 
 ```javascript
-const { app, BrowserWindow, Menu, webContents, ipcMain } = require('electron');
+const { app, ipcMain, BrowserWindow, Menu} = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -32,11 +32,11 @@ app.whenReady().then(() => {
 ipcMain.on('request-application-menu', (event) => sendApplicationMenu(event.sender));
 
 ipcMain.on('menu-event', (event, commandId) => {
-  getMenuItemByCommandId(commandId)?.click(undefined, BrowserWindow.getFocusedWindow(), webContents.getFocusedWebContents());
+  getMenuItemByCommandId(commandId)?.click(undefined, BrowserWindow.fromWebContents(event.sender), event.sender);
 });
 
 ipcMain.on('window-event', (event, arg) => {
-  const window = BrowserWindow.getFocusedWindow();
+  const window = BrowserWindow.fromWebContents(event.sender);
   switch (arg) {
     case 'minimize':
       window.minimize();
@@ -51,7 +51,7 @@ ipcMain.on('window-event', (event, arg) => {
 });
 
 ipcMain.on('window-state', (event) => {
-  event.returnValue = BrowserWindow.getFocusedWindow().isMaximized();
+  event.returnValue = BrowserWindow.fromWebContents(event.sender).isMaximized();
 });
 
 const sendApplicationMenu = (webContents) => {
