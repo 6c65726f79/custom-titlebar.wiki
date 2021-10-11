@@ -137,9 +137,11 @@ ipcRenderer.on('application-menu', (event, appMenu) => {
 ### main.js
 
 ```javascript
+const { initialize, enable } = require('@electron/remote/main');
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
-require('@electron/remote/main').initialize();
+
+initialize();
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -152,7 +154,7 @@ function createWindow() {
     },
   });
 
-  require('@electron/remote/main').enable(win.webContents);
+  enable(win.webContents);
   setWindowOpenHandler(win);
 
   win.loadFile('index.html');
@@ -177,7 +179,7 @@ const setWindowOpenHandler = (window) => {
   });
 
   window.webContents.on('did-create-window', (childWindow) => {
-    require('@electron/remote/main').enable(childWindow.webContents);
+    enable(childWindow.webContents);
     setWindowOpenHandler(childWindow);
   });
 };
@@ -195,12 +197,11 @@ let titlebar;
 currentWindow.webContents.once('dom-ready', () => {
   titlebar = new Titlebar({
     menu: Menu.getApplicationMenu(),
+    browserWindow: currentWindow,
     onMinimize: () => currentWindow.minimize(),
     onMaximize: () => (currentWindow.isMaximized() ? currentWindow.unmaximize() : currentWindow.maximize()),
     onClose: () => currentWindow.close(),
-    isMaximized: () => currentWindow.isMaximized(),
-    getFocusedWindow: () => BrowserWindow.getFocusedWindow(),
-    getFocusedWebContents: () => webContents.getFocusedWebContents(),
+    isMaximized: () => currentWindow.isMaximized()
   });
 });
 ```
