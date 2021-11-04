@@ -101,7 +101,7 @@ const setDefaultRoleAccelerators = (menu) => {
       item.defaultRoleAccelerator = item.getDefaultRoleAccelerator();
     }
     if (item.submenu) {
-      item.submenu = setDefaultRoleAccelerators(item.submenu);
+      setDefaultRoleAccelerators(item.submenu);
     }
   }
 };
