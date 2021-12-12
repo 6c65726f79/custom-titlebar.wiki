@@ -257,6 +257,7 @@ currentWindow.webContents.once('dom-ready', () => {
   titlebar = new Titlebar({
     menu: Menu.getApplicationMenu(),
     backgroundColor: 'black',
+    unfocusEffect: false,
     platform: platform,
     browserWindow: currentWindow
   });
