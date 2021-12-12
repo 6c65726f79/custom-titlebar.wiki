@@ -205,3 +205,60 @@ currentWindow.webContents.once('dom-ready', () => {
   });
 });
 ```
+
+## Use with [Windows Control Overlay](https://www.electronjs.org/docs/latest/api/frameless-window#windows-control-overlay)
+
+### main.js
+
+```javascript
+const { initialize, enable } = require('@electron/remote/main');
+const { app, BrowserWindow } = require('electron');
+const path = require('path');
+
+initialize();
+
+function createWindow () {
+  const win = new BrowserWindow({
+    width: 800,
+    height: 600,
+    frame: false,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: "black",
+      symbolColor: "white",
+    },
+    webPreferences: {
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js')
+    }
+  })
+
+  enable(win.webContents);
+  
+  win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+  createWindow();
+})
+```
+
+### preload.js
+
+```javascript
+const { Menu, getCurrentWindow } = require('@electron/remote');
+const Titlebar = require('@6c65726f79/custom-titlebar');
+const { platform } = require('process');
+
+const currentWindow = getCurrentWindow();
+let titlebar;
+
+currentWindow.webContents.once('dom-ready', () => {
+  titlebar = new Titlebar({
+    menu: Menu.getApplicationMenu(),
+    backgroundColor: 'black',
+    platform: platform,
+    browserWindow: currentWindow
+  });
+});
+```
