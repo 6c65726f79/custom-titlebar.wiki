@@ -259,7 +259,8 @@ currentWindow.webContents.once('dom-ready', () => {
     backgroundColor: 'black',
     unfocusEffect: false,
     platform: platform,
-    browserWindow: currentWindow
+    browserWindow: currentWindow,
+    windowControlsOverlay: true
   });
 });
 ```
