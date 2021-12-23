@@ -128,7 +128,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 ipcRenderer.on('application-menu', (event, appMenu) => {
-  titlebar.updateMenu(appMenu);
+  titlebar.updateOptions({menu: appMenu});
 });
 ```
 
