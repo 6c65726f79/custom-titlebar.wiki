@@ -224,8 +224,8 @@ function createWindow () {
     frame: false,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: "black",
-      symbolColor: "white",
+      color: 'black',
+      symbolColor: 'white',
     },
     webPreferences: {
       contextIsolation: true,
