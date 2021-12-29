@@ -206,7 +206,7 @@ currentWindow.webContents.once('dom-ready', () => {
 });
 ```
 
-## Use with [Windows Control Overlay](https://www.electronjs.org/docs/latest/api/frameless-window#windows-control-overlay)
+## Use with [Window Controls Overlay](https://www.electronjs.org/docs/latest/api/frameless-window#windows-control-overlay)
 
 ### main.js
 
