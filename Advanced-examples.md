@@ -2,7 +2,7 @@
 
 ## Use without `@electron/remote`
 
-Thanks to [jjeff](https://github.com/jjeff) for proposing this solution.
+This setup will allow you to use this library without [`@electron/remote`](https://www.npmjs.com/package/@electron/remote). Thanks to [jjeff](https://github.com/jjeff) for proposing this solution.
 
 ### main.js
 
@@ -15,7 +15,6 @@ function createWindow() {
     width: 800,
     height: 600,
     frame: false,
-    titleBarStyle: 'hidden',
     webPreferences: {
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
@@ -147,7 +146,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
-    titleBarStyle: 'hidden',
+    frame: false,
     webPreferences: {
       nativeWindowOpen: true,
       preload: path.join(__dirname, 'preload.js'),
@@ -169,7 +168,7 @@ const setWindowOpenHandler = (window) => {
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
-        titleBarStyle: 'hidden',
+        frame: false,
         webPreferences: {
           nativeWindowOpen: true,
           preload: path.join(__dirname, 'preload.js'),
@@ -206,7 +205,9 @@ currentWindow.webContents.once('dom-ready', () => {
 });
 ```
 
-## Use with [Window Controls Overlay](https://www.electronjs.org/docs/latest/api/frameless-window#windows-control-overlay)
+## Use with Window Controls Overlay
+
+This setup will allow you to use [Window Controls Overlay](https://www.electronjs.org/docs/latest/api/frameless-window#windows-control-overlay) in Electron 16+. The system's default window controls will be used on all platforms.
 
 ### main.js
 
@@ -221,8 +222,7 @@ function createWindow () {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
-    frame: false,
-    titleBarStyle: 'hidden',
+    titleBarStyle: "hidden",
     titleBarOverlay: {
       color: 'black',
       symbolColor: 'white',
@@ -261,6 +261,63 @@ currentWindow.webContents.once('dom-ready', () => {
     platform: platform,
     browserWindow: currentWindow,
     windowControlsOverlay: true
+  });
+});
+```
+
+## Use the system's traffic lights on macOS
+
+This setup will allow you to use the system's default window controls on macOS. This has no effect on Windows.
+
+### main.js
+
+```javascript
+const { initialize, enable } = require('@electron/remote/main');
+const { app, BrowserWindow } = require('electron');
+const path = require('path');
+
+initialize();
+
+function createWindow () {
+  const win = new BrowserWindow({
+    width: 800,
+    height: 600,
+    titleBarStyle: 'hidden',
+    webPreferences: {
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js')
+    }
+  })
+
+  enable(win.webContents);
+  
+  win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+  createWindow();
+})
+```
+
+### preload.js
+
+```javascript
+const { Menu, getCurrentWindow } = require('@electron/remote');
+const Titlebar = require('@6c65726f79/custom-titlebar');
+const { platform } = require('process');
+
+const currentWindow = getCurrentWindow();
+let titlebar;
+
+currentWindow.webContents.once('dom-ready', () => {
+  titlebar = new Titlebar({
+    hideControlsOnDarwin: true,
+    platform: platform,
+    height: platform == 'darwin' ? 24 : 30,
+    onMinimize: () => currentWindow.minimize(),
+    onMaximize: () => currentWindow.isMaximized() ? currentWindow.unmaximize() : currentWindow.maximize(),
+    onClose: () => currentWindow.close(),
+    isMaximized: () => currentWindow.isMaximized()
   });
 });
 ```
