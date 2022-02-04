@@ -313,7 +313,7 @@ currentWindow.webContents.once('dom-ready', () => {
   titlebar = new Titlebar({
     hideControlsOnDarwin: true,
     platform: platform,
-    height: platform == 'darwin' ? 24 : 30,
+    height: platform == 'darwin' ? 22 : 30,
     onMinimize: () => currentWindow.minimize(),
     onMaximize: () => currentWindow.isMaximized() ? currentWindow.unmaximize() : currentWindow.maximize(),
     onClose: () => currentWindow.close(),
